@@ -1,0 +1,24 @@
+Using device: mps
+Train batches: 1323, Val batches: 147, Test batches: 365
+Epoch 01/20 | train loss 0.5941 acc 0.6763 | val loss 0.5644 acc 0.7281
+Epoch 02/20 | train loss 0.3813 acc 0.8313 | val loss 0.3579 acc 0.8504
+Epoch 03/20 | train loss 0.3261 acc 0.8583 | val loss 0.3052 acc 0.8800
+Epoch 04/20 | train loss 0.2983 acc 0.8740 | val loss 0.3219 acc 0.8664
+Epoch 05/20 | train loss 0.2825 acc 0.8831 | val loss 0.2757 acc 0.8849
+Epoch 06/20 | train loss 0.2676 acc 0.8888 | val loss 0.2718 acc 0.8894
+Epoch 07/20 | train loss 0.2546 acc 0.8951 | val loss 0.3037 acc 0.8755
+Epoch 08/20 | train loss 0.2504 acc 0.8970 | val loss 0.2890 acc 0.8789
+Epoch 09/20 | train loss 0.2452 acc 0.8995 | val loss 0.2841 acc 0.8838
+Epoch 10/20 | train loss 0.2426 acc 0.9000 | val loss 0.2515 acc 0.8987
+Epoch 11/20 | train loss 0.2345 acc 0.9061 | val loss 0.2818 acc 0.8857
+Epoch 12/20 | train loss 0.2332 acc 0.9046 | val loss 0.2637 acc 0.8904
+Epoch 13/20 | train loss 0.2291 acc 0.9074 | val loss 0.2705 acc 0.8951
+Epoch 14/20 | train loss 0.2267 acc 0.9079 | val loss 0.2662 acc 0.8989
+Epoch 15/20 | train loss 0.2235 acc 0.9087 | val loss 0.2513 acc 0.9015
+Epoch 16/20 | train loss 0.2213 acc 0.9104 | val loss 0.2708 acc 0.8996
+Epoch 17/20 | train loss 0.2182 acc 0.9122 | val loss 0.2471 acc 0.9032
+Epoch 18/20 | train loss 0.2158 acc 0.9129 | val loss 0.2407 acc 0.9040
+Epoch 19/20 | train loss 0.2129 acc 0.9142 | val loss 0.2355 acc 0.9070
+Epoch 20/20 | train loss 0.2098 acc 0.9156 | val loss 0.2628 acc 0.8996
+Test loss 0.2371 | Test accuracy 0.9043
+Saved weights to ./model.pt

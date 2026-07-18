@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gender Classifier</title>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --ink: #1c1a17;
+      --muted: #5c564c;
+      --accent: #0f6b5c;
+      --accent-soft: #d7ebe6;
+      --line: #cfc6b6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #fff8ec 0%, transparent 40%),
+        radial-gradient(circle at 90% 0%, #e7f2ef 0%, transparent 35%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+    main {
+      width: min(520px, 100%);
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+    }
+    #dropzone {
+      border: 2px dashed var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.55);
+      padding: 2rem 1.25rem;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+    #dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    #preview {
+      display: none;
+      max-width: 100%;
+      max-height: 260px;
+      margin: 1rem auto 0;
+      border-radius: 10px;
+    }
+    #filename, #dimensions {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    #dimensions { margin-top: 0.35rem; }
+    .actions {
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      padding: 0.7rem 1.2rem;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #result {
+      margin-top: 1.25rem;
+      min-height: 1.5rem;
+      font-size: 1.15rem;
+      font-weight: 650;
+    }
+    #result.error { color: #9b2c2c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Male / Female Classifier</h1>
+    <p>Drop an image, then submit for a prediction.</p>
+
+    <div id="dropzone">
+      <div>Drag &amp; drop an image here, or click to choose</div>
+      <img id="preview" alt="Preview" />
+      <div id="filename"></div>
+      <div id="dimensions"></div>
+      <input id="file-input" type="file" accept="image/*" hidden />
+    </div>
+
+    <div class="actions">
+      <button id="submit" type="button" disabled>Submit</button>
+    </div>
+    <div id="result"></div>
+  </main>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const preview = document.getElementById("preview");
+    const filename = document.getElementById("filename");
+    const dimensions = document.getElementById("dimensions");
+    const submitBtn = document.getElementById("submit");
+    const result = document.getElementById("result");
+    let selectedFile = null;
+    let previewUrl = null;
+
+    function setFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        result.className = "error";
+        result.textContent = "Please choose an image file.";
+        return;
+      }
+      selectedFile = file;
+      filename.textContent = file.name;
+      dimensions.textContent = "";
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
+      preview.style.display = "block";
+      preview.onload = () => {
+        dimensions.textContent = `Dimensions: ${preview.naturalWidth} × ${preview.naturalHeight} px`;
+      };
+      submitBtn.disabled = false;
+      result.className = "";
+      result.textContent = "";
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => setFile(e.target.files[0]));
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      setFile(e.dataTransfer.files[0]);
+    });
+
+    submitBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      submitBtn.disabled = true;
+      result.className = "";
+      result.textContent = "Predicting…";
+
+      const form = new FormData();
+      form.append("image", selectedFile);
+
+      try {
+        const res = await fetch("/predict", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        result.textContent =
+          `Prediction: ${data.prediction}  ·  ${data.width} × ${data.height} px`;
+      } catch (err) {
+        result.className = "error";
+        result.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
